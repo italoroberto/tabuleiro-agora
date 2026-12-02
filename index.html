@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TABULEIRO AGORA // MONO.SYS</title>
+    <meta name="description" content="Utilidade pública rápida para Tabuleiro do Norte - CE. Farmácia de plantão, contatos de emergência, horários de ônibus/topiques e agenda local.">
+    
+    <!-- Open Graph / WhatsApp Preview -->
+    <meta property="og:title" content="TABULEIRO AGORA // MONO.SYS">
+    <meta property="og:description" content="Painel rápido de utilidade pública: Plantão, Emergências, Ônibus/Topiques e Agenda de Tabuleiro do Norte - CE.">
+    <meta property="og:type" content="website">
+
+    <!-- Tailwind CSS & Tipografia MONO.SYS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white text-black font-sans antialiased selection:bg-black selection:text-white transition-colors duration-200" id="app-body">
+
+    <div class="max-w-2xl mx-auto px-4 py-6 sm:py-10">
+
+        <!-- [CABEÇALHO] -->
+        <header class="border-2 border-black p-4 sm:p-6 rounded-lg mb-6" id="main-header">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black pb-3 mb-3">
+                <span class="font-mono text-xs font-bold tracking-widest uppercase px-2 py-0.5 border border-black rounded" id="brand-badge">
+                    MONO.SYS // UTILIDADE LOCAL
+                </span>
+                <button 
+                    onclick="toggleContrast()" 
+                    id="theme-toggle"
+                    class="font-mono text-xs font-bold uppercase px-3 py-1.5 border border-black rounded hover:bg-black hover:text-white transition-colors cursor-pointer"
+                    title="Alternar contraste P&B">
+                    [ INVERSÃO P&B ]
+                </button>
+            </div>
+            
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight uppercase mb-2">
+                TABULEIRO AGORA
+            </h1>
+            
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 font-mono text-xs opacity-85">
+                <span>TABULEIRO DO NORTE — CE</span>
+                <span id="last-updated">ATUALIZADO EM: --/-- - --:--</span>
+            </div>
+        </header>
+
+        <!-- Barra de Busca / Filtro Rápido -->
+        <div class="mb-6">
+            <label for="quick-filter" class="sr-only">Filtrar informações</label>
+            <div class="relative">
+                <input 
+                    type="text" 
+                    id="quick-filter" 
+                    oninput="filterContent(this.value)"
+                    placeholder="FILTRAR RÁPIDO (EX: FARMÁCIA, FORTALEZA, LIMOEIRO, FEIRA, SAMU)..." 
+                    class="w-full font-mono text-xs sm:text-sm px-4 py-3 border-2 border-black rounded-lg bg-transparent placeholder:opacity-60 focus:outline-none focus:ring-2 focus:ring-black"
+                >
+            </div>
+        </div>
+
+        <!-- Conteúdo Principal -->
+        <main class="space-y-6" id="content-blocks">
+
+            <!-- [BLOCO 01] UTILIDADES E PLANTÕES DO DIA -->
+            <section class="border-2 border-black rounded-lg p-4 sm:p-5 filterable-section" data-keywords="farmacia iracema tabuleirense plantao hospital celestina colares samu policia emergencia saude">
+                <div class="flex items-center justify-between border-b border-black pb-2 mb-4">
+                    <h2 class="font-mono text-xs sm:text-sm font-bold uppercase tracking-wider">
+                        [01] UTILIDADES & PLANTÕES
+                    </h2>
+                    <span class="font-mono text-[11px] uppercase px-2 py-0.5 border border-black rounded">HOJE</span>
+                </div>
+
+                <div class="border border-black rounded-md p-3.5 mb-4" id="pharmacy-card">
+                    <div class="font-mono text-[11px] uppercase opacity-75 mb-1">FARMÁCIA DE PLANTÃO / REFERÊNCIA</div>
+                    <div class="text-lg font-bold" id="pharmacy-name">Carregando...</div>
+                    <div class="text-sm mt-1" id="pharmacy-address">--</div>
+                    <div class="mt-3 flex flex-wrap gap-2" id="pharmacy-actions"></div>
+                </div>
+
+                <div>
+                    <div class="font-mono text-[11px] uppercase opacity-75 mb-2">CONTATOS ESSENCIAIS</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="emergency-list"></div>
+                </div>
+            </section>
+
+            <!-- [BLOCO 02] TRANSPORTE E DESLOCAMENTO -->
+            <section class="border-2 border-black rounded-lg p-4 sm:p-5 filterable-section" data-keywords="transporte topic onibus guanabara limoeiro russas fortaleza messejana viagem horario">
+                <div class="flex items-center justify-between border-b border-black pb-2 mb-4">
+                    <h2 class="font-mono text-xs sm:text-sm font-bold uppercase tracking-wider">
+                        [02] TRANSPORTE & ROTAS
+                    </h2>
+                    <span class="font-mono text-[11px] uppercase">REFERÊNCIA</span>
+                </div>
+
+                <div class="space-y-3" id="transport-list"></div>
+
+                <div class="mt-4 pt-3 border-t border-dashed border-black font-mono text-xs" id="transport-notice"></div>
+            </section>
+
+            <!-- [BLOCO 03] AGENDA E MOVIMENTO DA CIDADE -->
+            <section class="border-2 border-black rounded-lg p-4 sm:p-5 filterable-section" data-keywords="agenda feira livre comercio evento aviso publico mercado">
+                <div class="flex items-center justify-between border-b border-black pb-2 mb-4">
+                    <h2 class="font-mono text-xs sm:text-sm font-bold uppercase tracking-wider">
+                        [03] AGENDA & MOVIMENTO LOCAL
+                    </h2>
+                    <span class="font-mono text-[11px] uppercase">CIDADE</span>
+                </div>
+
+                <div class="space-y-3" id="agenda-list"></div>
+            </section>
+
+            <!-- [BLOCO 04] CONEXÃO PIXEL ART (ECOSSISTEMA MONO.SYS) -->
+            <section class="border-2 border-black rounded-lg p-4 sm:p-5 filterable-section" data-keywords="game jogo pixel art tabuleiro cidade explorar">
+                <div class="flex items-center justify-between border-b border-black pb-2 mb-3">
+                    <h2 class="font-mono text-xs sm:text-sm font-bold uppercase tracking-wider">
+                        [04] TABULEIRO PIXEL // ECOSSISTEMA
+                    </h2>
+                    <span class="font-mono text-[11px] uppercase px-2 py-0.5 border border-black rounded">MINI-GAME</span>
+                </div>
+
+                <p class="text-sm leading-relaxed mb-4" id="pixel-description">
+                    Explore pontos reais de Tabuleiro do Norte em versão pixel art minimalista. Encontre pistas locais conectadas aos pontos deste painel.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button 
+                        onclick="openPixelLoreModal()"
+                        class="w-full sm:w-auto font-mono text-xs font-bold uppercase px-4 py-3 border-2 border-black rounded-lg hover:bg-black hover:text-white transition-colors cursor-pointer text-center">
+                        [ EXPLORAR PONTOS DO JOGO -> ]
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Mensagem de Filtro Vazio -->
+        <div id="empty-filter-msg" class="hidden border-2 border-dashed border-black rounded-lg p-6 text-center font-mono text-xs my-6">
+            NENHUM REGISTRO ENCONTRADO PARA O FILTRO DIGITADO.
+        </div>
+
+        <!-- [RODAPÉ] -->
+        <footer class="mt-8 pt-6 border-t-2 border-black text-center space-y-4">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button 
+                    onclick="copyShareLink()"
+                    class="w-full sm:w-auto font-mono text-xs font-bold uppercase px-4 py-2.5 border border-black rounded-lg hover:bg-black hover:text-white transition-colors cursor-pointer">
+                    [ COPIAR RESUMO DO DIA ]
+                </button>
+                <button 
+                    onclick="openContributeModal()"
+                    class="w-full sm:w-auto font-mono text-xs font-bold uppercase px-4 py-2.5 border border-black rounded-lg hover:bg-black hover:text-white transition-colors cursor-pointer">
+                    [ COLABORAR COM DADOS ]
+                </button>
+            </div>
+
+            <div class="font-mono text-[11px] tracking-wider uppercase opacity-80 pt-2">
+                POWERED BY MONO.SYS — ZERO RUÍDO. APENAS O ESSENCIAL.
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Modal Minimalista -->
+    <div id="mono-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
+        <div class="bg-white text-black border-2 border-black rounded-lg max-w-md w-full p-5 shadow-none" id="mono-modal-box">
+            <div class="flex items-center justify-between border-b border-black pb-2 mb-3">
+                <h3 class="font-mono text-xs font-bold uppercase" id="modal-title">AVISO // MONO.SYS</h3>
+                <button onclick="closeModal()" class="font-mono text-xs font-bold px-2 py-0.5 border border-black rounded cursor-pointer">X</button>
+            </div>
+            <div class="text-sm leading-relaxed mb-4" id="modal-body"></div>
+            <div class="flex justify-end gap-2" id="modal-footer">
+                <button onclick="closeModal()" class="font-mono text-xs font-bold uppercase px-4 py-2 border border-black rounded cursor-pointer">
+                    FECHAR
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de Feedback Rápido -->
+    <div id="mono-toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 font-mono text-xs font-bold uppercase px-4 py-2.5 border-2 border-black bg-white text-black rounded-lg text-center">
+        COPIADO PARA A ÁREA DE TRANSFERÊNCIA
+    </div>
+
+    <script>
+        /**
+         * BASE DE DADOS LOCAL - TABULEIRO AGORA (v0.2)
+         * Edite apenas este objeto para atualizar o painel inteiro.
+         */
+        const DADOS_TABULEIRO = {
+            ultimaAtualizacao: "02/12/2026 - 19:40",
+            whatsappColaboracao: "", // Vazio por privacidade; ativa modo colaborativo comunitário
+            plantao: {
+                nome: "Farmácia Iracema (Referência Centro)",
+                endereco: "Rua Maia Alarcon, 412 — Centro, Tabuleiro do Norte - CE",
+                telefone: "(88) 3424-1056",
+                whatsapp: "558834241056"
+            },
+            emergencias: [
+                { rotulo: "SAMU", numero: "192" },
+                { rotulo: "Polícia Militar", numero: "190" },
+                { rotulo: "Hosp. Celestina Colares", numero: "(88) 3424-2680" },
+                { rotulo: "Corpo de Bombeiros (Limoeiro)", numero: "193" }
+            ],
+            transportes: [
+                {
+                    rota: "Tabuleiro ⇄ Fortaleza (Expresso Guanabara)",
+                    horarios: "Partidas: 00:58 | 05:30 | 10:33 | 12:00 | 16:30 | 17:05",
+                    ponto: "Agência Guanabara / Terminal — Tabuleiro do Norte"
+                },
+                {
+                    rota: "Tabuleiro ⇄ Russas (Expresso Guanabara)",
+                    horarios: "Partidas: 00:58 | 05:30 | 10:33 | 12:00 | 16:30 | 17:05",
+                    ponto: "Agência Guanabara / Terminal — Tabuleiro do Norte"
+                },
+                {
+                    rota: "Tabuleiro ⇄ Limoeiro do Norte (Topiques)",
+                    horarios: "Saídas contínuas durante o dia (06h00 às 18h00)",
+                    ponto: "Ponto das Topiques — Centro (Rua Maia Alarcon / Praça)"
+                }
+            ],
+            avisoTransporte: "OBS: Horários intermunicipais sujeitos a ajuste pela viação. Confirme no guichê antes do embarque.",
+            agenda: [
+                {
+                    data: "SÁBADOS",
+                    titulo: "Feira Livre Municipal",
+                    detalhe: "A partir das 05h30 — Mercado Público Central e ruas adjacentes."
+                },
+                {
+                    data: "SAÚDE",
+                    titulo: "Casa de Saúde e Maternidade Celestina Colares",
+                    detalhe: "Rua Ziltamir Chaves, 620 — Atendimento hospitalar local."
+                },
+                {
+                    data: "COMÉRCIO",
+                    titulo: "Funcionamento Padrão do Centro",
+                    detalhe: "Seg a Sex: 07h30 às 17h30 | Sábados: 07h30 às 12h00."
+                }
+            ],
+            pixelArt: {
+                titulo: "Tabuleiro Pixel v0.1",
+                urlJogo: "#",
+                pontosMapa: [
+                    { local: "Praça da Matriz", pista: "Ponto central de Tabuleiro — fale com o jornaleiro para checar o movimento." },
+                    { local: "Rua Maia Alarcon", pista: "Corredor principal do comércio e farmácias do centro." },
+                    { local: "Mercado Público", pista: "Ponto mais movimentado nas manhãs de sábado." },
+                    { local: "Saída / BR-116", pista: "Rota de conexão com Limoeiro do Norte, Russas e Fortaleza." }
+                ]
+            }
+        };
+
+        let isInverted = false;
+
+        /**
+         * Renderiza todos os blocos dinâmicos na interface
+         */
+        function renderPanel() {
+            try {
+                document.getElementById('last-updated').textContent = `ATUALIZADO EM: ${DADOS_TABULEIRO.ultimaAtualizacao}`;
+                const p = DADOS_TABULEIRO.plantao;
+                document.getElementById('pharmacy-name').textContent = p.nome;
+                document.getElementById('pharmacy-address').textContent = p.endereco;
+
+                const actionsEl = document.getElementById('pharmacy-actions');
+                actionsEl.innerHTML = `
+                    <a href="tel:${p.telefone.replace(/\D/g, '')}" class="font-mono text-xs font-bold uppercase px-3 py-1.5 border border-black rounded hover:bg-black hover:text-white transition-colors">
+                        LIGAR: ${p.telefone}
+                    </a>
+                    <a href="https://wa.me/${p.whatsapp}?text=${encodeURIComponent('Olá! Vi o contato no Tabuleiro Agora (MONO.SYS).')}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-bold uppercase px-3 py-1.5 border border-black rounded hover:bg-black hover:text-white transition-colors">
+                        WHATSAPP ->
+                    </a>
+                `;
+
+                const emergencyList = document.getElementById('emergency-list');
+                emergencyList.innerHTML = DADOS_TABULEIRO.emergencias.map(item => `
+                    <a href="tel:${item.numero.replace(/\D/g, '')}" class="flex items-center justify-between p-2.5 border border-black rounded hover:bg-black hover:text-white transition-colors">
+                        <span class="text-xs font-semibold uppercase">${item.rotulo}</span>
+                        <span class="font-mono text-xs font-bold">${item.numero}</span>
+                    </a>
+                `).join('');
+
+                const transportList = document.getElementById('transport-list');
+                transportList.innerHTML = DADOS_TABULEIRO.transportes.map(t => `
+                    <div class="border border-black rounded-md p-3">
+                        <div class="font-bold text-sm">${t.rota}</div>
+                        <div class="font-mono text-xs mt-1">${t.horarios}</div>
+                        <div class="text-xs opacity-75 mt-0.5">Ponto: ${t.ponto}</div>
+                    </div>
+                `).join('');
+
+                document.getElementById('transport-notice').textContent = DADOS_TABULEIRO.avisoTransporte;
+
+                const agendaList = document.getElementById('agenda-list');
+                agendaList.innerHTML = DADOS_TABULEIRO.agenda.map(a => `
+                    <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 border-b border-black/20 last:border-none pb-2.5 last:pb-0">
+                        <span class="font-mono text-xs font-bold uppercase shrink-0 px-2 py-0.5 border border-black rounded w-fit">${a.data}</span>
+                        <div>
+                            <div class="font-bold text-sm">${a.titulo}</div>
+                            <div class="text-xs opacity-85">${a.detalhe}</div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error("Erro ao renderizar painel MONO.SYS:", error);
+            }
+        }
+
+        /**
+         * Filtra as seções em tempo real conforme digitação
+         */
+        function filterContent(query) {
+            const term = query.toLowerCase().trim();
+            const sections = document.querySelectorAll('.filterable-section');
+            let visibleCount = 0;
+
+            sections.forEach(sec => {
+                const text = sec.textContent.toLowerCase();
+                const keywords = (sec.getAttribute('data-keywords') || '').toLowerCase();
+                if (!term || text.includes(term) || keywords.includes(term)) {
+                    sec.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    sec.classList.add('hidden');
+                }
+            });
+
+            const emptyMsg = document.getElementById('empty-filter-msg');
+            if (visibleCount === 0) emptyMsg.classList.remove('hidden');
+            else emptyMsg.classList.add('hidden');
+        }
+
+        /**
+         * Inverte o tema monocromático (Branco/Preto <-> Preto/Branco)
+         */
+        function toggleContrast() {
+            isInverted = !isInverted;
+            const body = document.getElementById('app-body');
+            const modalBox = document.getElementById('mono-modal-box');
+            const toast = document.getElementById('mono-toast');
+
+            if (isInverted) {
+                body.classList.add('invert', 'bg-black');
+                body.classList.remove('bg-white');
+                modalBox.classList.add('invert');
+                toast.classList.add('invert');
+            } else {
+                body.classList.remove('invert', 'bg-black');
+                body.classList.add('bg-white');
+                modalBox.classList.remove('invert');
+                toast.classList.remove('invert');
+            }
+        }
+
+        /**
+         * Copia resumo formatado com link atual da página para colar no WhatsApp
+         */
+        function copyShareLink() {
+            const p = DADOS_TABULEIRO.plantao;
+            const pageUrl = window.location.href;
+            const resumo = [
+                `TABULEIRO AGORA // MONO.SYS (${DADOS_TABULEIRO.ultimaAtualizacao})`,
+                `----------------------------------------`,
+                `FARMÁCIA: ${p.nome}`,
+                `LOCAL: ${p.endereco}`,
+                `CONTATO: ${p.telefone}`,
+                `----------------------------------------`,
+                `ÔNIBUS FORTALEZA/RUSSAS: 00:58 | 05:30 | 10:33 | 12:00 | 16:30 | 17:05`,
+                `EMERGÊNCIA: SAMU 192 | PM 190 | HOSP: (88) 3424-2680`,
+                `----------------------------------------`,
+                `Acesse o painel completo: ${pageUrl}`
+            ].join('\n');
+
+            copyToClipboard(resumo, 'RESUMO COPIADO PARA COLAR NO WHATSAPP');
+        }
+
+        /**
+         * Abre o modal com os pontos do mini-game Tabuleiro Pixel
+         */
+        function openPixelLoreModal() {
+            const pontosHtml = DADOS_TABULEIRO.pixelArt.pontosMapa.map(item => `
+                <div class="border border-black rounded p-2.5 mb-2">
+                    <div class="font-mono text-xs font-bold uppercase">${item.local}</div>
+                    <div class="text-xs mt-0.5">${item.pista}</div>
+                </div>
+            `).join('');
+
+            const hasValidLink = DADOS_TABULEIRO.pixelArt.urlJogo && DADOS_TABULEIRO.pixelArt.urlJogo !== '#';
+
+            openModal(
+                'TABULEIRO PIXEL // MAPA CONECTADO',
+                `<p class="text-xs mb-3">Locais reais de Tabuleiro do Norte mapeados no ecossistema <strong>MONO.SYS</strong>:</p>${pontosHtml}`,
+                hasValidLink 
+                    ? `<a href="${DADOS_TABULEIRO.pixelArt.urlJogo}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-bold uppercase px-4 py-2 bg-black text-white border border-black rounded">ABRIR JOGO -></a>`
+                    : `<span class="font-mono text-[11px] opacity-75 self-center mr-auto">LINK DO JOGO EM BREVE</span>`
+            );
+        }
+
+        /**
+         * Modal de colaboração comunitária sem exposição de telefone pessoal
+         */
+        function openContributeModal() {
+            const hasZap = DADOS_TABULEIRO.whatsappColaboracao && DADOS_TABULEIRO.whatsappColaboracao.trim() !== '';
+
+            if (hasZap) {
+                const msgZap = encodeURIComponent('Olá! Gostaria de enviar uma atualização para o Tabuleiro Agora (MONO.SYS): ');
+                const linkZap = `https://wa.me/${DADOS_TABULEIRO.whatsappColaboracao}?text=${msgZap}`;
+
+                openModal(
+                    'ENVIAR ATUALIZAÇÃO // COLABORAÇÃO',
+                    `<p class="text-xs mb-3">Viu mudança na farmácia de plantão, horário de transporte ou evento na cidade? Envie direto para atualização rápida do painel.</p>`,
+                    `<a href="${linkZap}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-bold uppercase px-4 py-2 bg-black text-white border border-black rounded">ENVIAR VIA WHATSAPP -></a>`
+                );
+            } else {
+                openModal(
+                    'COLABORAÇÃO // REDE LOCAL',
+                    `<p class="text-xs mb-3">O <strong>Tabuleiro Agora</strong> é atualizado de forma independente pelo projeto <strong>MONO.SYS</strong>.</p>
+                     <div class="border border-black rounded p-2.5 font-mono text-xs mb-2">
+                        STATUS: CANAL DIRETO EM CONFIGURAÇÃO.<br>
+                        SUGESTÕES: COMPARTILHE O LINK COM MORADORES PARA VALIDARMOS OS HORÁRIOS E PLANTÕES.
+                     </div>`,
+                    `<button onclick="copyShareLink(); closeModal();" class="font-mono text-xs font-bold uppercase px-4 py-2 bg-black text-white border border-black rounded cursor-pointer">COPIAR LINK DO PAINEL</button>`
+                );
+            }
+        }
+
+        function openModal(title, bodyHtml, extraFooterHtml = '') {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = bodyHtml;
+            document.getElementById('modal-footer').innerHTML = `
+                ${extraFooterHtml}
+                <button onclick="closeModal()" class="font-mono text-xs font-bold uppercase px-4 py-2 border border-black rounded cursor-pointer">
+                    FECHAR
+                </button>
+            `;
+            document.getElementById('mono-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('mono-modal').classList.add('hidden');
+        }
+
+        function copyToClipboard(text, successMsg) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('NÃO FOI POSSÍVEL COPIAR AUTOMATICAMENTE');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('mono-toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2500);
+        }
+
+        window.onload = function () {
+            renderPanel();
+        };
+    </script>
+</body>
+</html>
