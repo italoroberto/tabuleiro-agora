@@ -3,15 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TABULEIRO AGORA // MONO.SYS</title>
-    <meta name="description" content="Utilidade pública rápida para Tabuleiro do Norte - CE. Farmácia de plantão, contatos de emergência, horários de ônibus/topiques e agenda local.">
-    
-    <!-- Open Graph / WhatsApp Preview -->
+    <meta name="description" content="Painel de utilidade pública rápida de Tabuleiro do Norte — CE: clima, notícias locais, farmácia de referência, transporte, agenda e Tabuleiro Pixel.">
     <meta property="og:title" content="TABULEIRO AGORA // MONO.SYS">
-    <meta property="og:description" content="Painel rápido de utilidade pública: Plantão, Emergências, Ônibus/Topiques e Agenda de Tabuleiro do Norte - CE.">
+    <meta property="og:description" content="Utilidade local, clima, notícias diretas e rotas de Tabuleiro do Norte — CE sem ruído.">
     <meta property="og:type" content="website">
-
-    <!-- Tailwind CSS & Tipografia MONO.SYS -->
+    <title>TABULEIRO AGORA // MONO.SYS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,17 +30,17 @@
     <div class="max-w-2xl mx-auto px-4 py-6 sm:py-10">
 
         <!-- [CABEÇALHO] -->
-        <header class="border-2 border-black p-4 sm:p-6 rounded-lg mb-6" id="main-header">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black pb-3 mb-3">
-                <span class="font-mono text-xs font-bold tracking-widest uppercase px-2 py-0.5 border border-black rounded" id="brand-badge">
-                    MONO.SYS // UTILIDADE LOCAL
+        <header class="border-2 border-black p-4 sm:p-6 rounded-lg mb-5" id="main-header">
+            <div class="flex items-center justify-between gap-2 pb-2 mb-2">
+                <span class="font-mono text-[10px] tracking-widest uppercase opacity-55" id="brand-badge">
+                    MONO.SYS
                 </span>
                 <button 
                     onclick="toggleContrast()" 
                     id="theme-toggle"
-                    class="font-mono text-xs font-bold uppercase px-3 py-1.5 border border-black rounded hover:bg-black hover:text-white transition-colors cursor-pointer"
-                    title="Alternar contraste P&B">
-                    [ INVERSÃO P&B ]
+                    class="font-mono text-[11px] font-bold uppercase px-2.5 py-1 border border-black rounded hover:bg-black hover:text-white transition-colors cursor-pointer"
+                    title="Alternar modo claro e escuro">
+                    [ MODO CLARO/ESCURO ]
                 </button>
             </div>
             
@@ -52,11 +48,32 @@
                 TABULEIRO AGORA
             </h1>
             
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 font-mono text-xs opacity-85">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 font-mono text-xs opacity-85 border-t border-black/20 pt-2.5">
                 <span>TABULEIRO DO NORTE — CE</span>
                 <span id="last-updated">ATUALIZADO EM: --/-- - --:--</span>
             </div>
+
+            <!-- Clima do Dia no Cabeçalho -->
+            <div class="mt-2.5 pt-2.5 border-t border-dashed border-black font-mono text-xs flex flex-wrap items-center justify-between gap-2" id="header-weather">
+                <span id="weather-summary">CLIMA: CARREGANDO...</span>
+                <span id="weather-peak" class="opacity-80"></span>
+            </div>
         </header>
+
+        <!-- [PATROCÍNIO / APOIO LOCAL LOGO ABAIXO DO CABEÇALHO] -->
+        <section class="border-2 border-black rounded-lg p-4 mb-5 filterable-section" id="sponsor-section" data-keywords="patrocinio anuncio comercio loja divulgar apoio local destaque">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-[10px] font-bold tracking-widest uppercase px-2 py-0.5 border border-black rounded" id="sponsor-tag">
+                    ESPAÇO COMERCIAL // APOIO LOCAL
+                </span>
+                <button 
+                    onclick="openSponsorInfoModal()" 
+                    class="font-mono text-[10px] uppercase underline opacity-75 hover:opacity-100 cursor-pointer">
+                    ANUNCIE AQUI
+                </button>
+            </div>
+            <div id="sponsor-content"></div>
+        </section>
 
         <!-- Barra de Busca / Filtro Rápido -->
         <div class="mb-6">
@@ -66,7 +83,7 @@
                     type="text" 
                     id="quick-filter" 
                     oninput="filterContent(this.value)"
-                    placeholder="FILTRAR RÁPIDO (EX: FARMÁCIA, FORTALEZA, LIMOEIRO, FEIRA, SAMU)..." 
+                    placeholder="FILTRAR RÁPIDO (EX: CLIMA, NOTÍCIA, FARMÁCIA, FORTALEZA, FEIRA, SAMU)..." 
                     class="w-full font-mono text-xs sm:text-sm px-4 py-3 border-2 border-black rounded-lg bg-transparent placeholder:opacity-60 focus:outline-none focus:ring-2 focus:ring-black"
                 >
             </div>
@@ -74,6 +91,18 @@
 
         <!-- Conteúdo Principal -->
         <main class="space-y-6" id="content-blocks">
+
+            <!-- [BLOCO 00] NOTÍCIAS LOCAIS (ESTILO THE NEWS) -->
+            <section class="border-2 border-black rounded-lg p-4 sm:p-5 filterable-section" data-keywords="noticias cidade prefeitura saude feira centro tabuleiro do norte resumo rapido">
+                <div class="flex items-center justify-between border-b border-black pb-2 mb-4">
+                    <h2 class="font-mono text-xs sm:text-sm font-bold uppercase tracking-wider">
+                        [00] NOTÍCIAS DE TABULEIRO // DIRETO AO PONTO
+                    </h2>
+                    <span class="font-mono text-[11px] uppercase px-2 py-0.5 border border-black rounded">HOJE</span>
+                </div>
+
+                <div class="space-y-4" id="news-list"></div>
+            </section>
 
             <!-- [BLOCO 01] UTILIDADES E PLANTÕES DO DIA -->
             <section class="border-2 border-black rounded-lg p-4 sm:p-5 filterable-section" data-keywords="farmacia iracema tabuleirense plantao hospital celestina colares samu policia emergencia saude">
@@ -152,7 +181,7 @@
             NENHUM REGISTRO ENCONTRADO PARA O FILTRO DIGITADO.
         </div>
 
-        <!-- [RODAPÉ] -->
+        <!-- [RODAPÉ + OUVIDORIA ANÔNIMA] -->
         <footer class="mt-8 pt-6 border-t-2 border-black text-center space-y-4">
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <button 
@@ -163,7 +192,12 @@
                 <button 
                     onclick="openContributeModal()"
                     class="w-full sm:w-auto font-mono text-xs font-bold uppercase px-4 py-2.5 border border-black rounded-lg hover:bg-black hover:text-white transition-colors cursor-pointer">
-                    [ COLABORAR COM DADOS ]
+                    [ ENVIAR ATUALIZAÇÃO ]
+                </button>
+                <button 
+                    onclick="openOmbudsmanModal()"
+                    class="w-full sm:w-auto font-mono text-xs font-bold uppercase px-4 py-2.5 border border-black rounded-lg hover:bg-black hover:text-white transition-colors cursor-pointer">
+                    [ OUVIDORIA ANÔNIMA ]
                 </button>
             </div>
 
@@ -182,7 +216,7 @@
                 <button onclick="closeModal()" class="font-mono text-xs font-bold px-2 py-0.5 border border-black rounded cursor-pointer">X</button>
             </div>
             <div class="text-sm leading-relaxed mb-4" id="modal-body"></div>
-            <div class="flex justify-end gap-2" id="modal-footer">
+            <div class="flex flex-wrap justify-end gap-2" id="modal-footer">
                 <button onclick="closeModal()" class="font-mono text-xs font-bold uppercase px-4 py-2 border border-black rounded cursor-pointer">
                     FECHAR
                 </button>
@@ -191,18 +225,55 @@
     </div>
 
     <!-- Toast de Feedback Rápido -->
-    <div id="mono-toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 font-mono text-xs font-bold uppercase px-4 py-2.5 border-2 border-black bg-white text-black rounded-lg text-center">
+    <div id="mono-toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 font-mono text-xs font-bold uppercase px-4 py-2.5 border-2 border-black bg-white text-black rounded-lg">
         COPIADO PARA A ÁREA DE TRANSFERÊNCIA
     </div>
 
     <script>
-        /**
-         * BASE DE DADOS LOCAL - TABULEIRO AGORA (v0.2)
-         * Edite apenas este objeto para atualizar o painel inteiro.
-         */
+        // =========================================================================
+        // CONFIGURAÇÃO RÁPIDA DE LINKS (COLE AQUI OS SEUS FORMULÁRIOS QUANDO PRONTOS)
+        // =========================================================================
+        const CONFIG_LINKS = {
+            urlFormularioAtualizacao: "", // Ex: "https://docs.google.com/forms/d/e/.../viewform"
+            urlFormularioOuvidoria: "",   // Ex: "https://docs.google.com/forms/d/e/.../viewform"
+            urlFormularioPatrocinio: ""   // Opcional: link de formulário para comércios interessados
+        };
+
         const DADOS_TABULEIRO = {
-            ultimaAtualizacao: "02/12/2026 - 19:40",
-            whatsappColaboracao: "", // Vazio por privacidade; ativa modo colaborativo comunitário
+            ultimaAtualizacao: "03/12/2026 - 09:18",
+            clima: {
+                minima: "24°C",
+                maxima: "35°C",
+                chuva: "10% chuva",
+                picoCalor: "PICO DE CALOR: 13H–15H"
+            },
+            patrocinador: {
+                ativoExemploInstitucional: true,
+                titulo: "SEU COMÉRCIO AQUI NO CENTRO DE TABULEIRO",
+                descricao: "Espaço reservado para lojas, serviços, lanchonetes e profissionais locais falarem direto com quem abre o painel no dia a dia — sem algoritmo e direto ao ponto.",
+                ctaTexto: "VER COMO DIVULGAR",
+                ctaLink: ""
+            },
+            noticias: [
+                {
+                    tag: "CENTRO & MOVIMENTO",
+                    titulo: "Rua Maia Alarcon segue no ritmo típico de manhã: comércio aberto e sol dando as caras",
+                    resumo: "Quem precisa resolver banco, farmácia ou pegar topique encontra movimento constante no centro. Tradução prática: resolva o que exige caminhada antes do sol castigar de vez.",
+                    fonte: "Curadoria MONO.SYS // Tabuleiro do Norte"
+                },
+                {
+                    tag: "FEIRA & ABASTECIMENTO",
+                    titulo: "Sábado chegando e o radar já aponta para o Mercado Público",
+                    resumo: "A feira livre de sábado costuma puxar o movimento mais cedo na cidade, com frutas, verduras e aquele vai-e-vem clássico. Se a ideia é garantir escolha boa sem pressa, o relógio ajuda quem madruga.",
+                    fonte: "Radar Local // Mercado & Centro"
+                },
+                {
+                    tag: "SERVIÇOS & ROTINA",
+                    titulo: "Avisos municipais e plantões exigem atenção ao calendário e confirmação local",
+                    resumo: "Mudanças de atendimento, feriados e escalas de plantão podem variar sem aviso prévio. Antes de sair de casa para consulta ou viagem intermunicipal, vale conferir o telefone ou o guichê correspondente.",
+                    fonte: "Utilidade Pública // Tabuleiro do Norte - CE"
+                }
+            ],
             plantao: {
                 nome: "Farmácia Iracema (Referência Centro)",
                 endereco: "Rua Maia Alarcon, 412 — Centro, Tabuleiro do Norte - CE",
@@ -264,12 +335,43 @@
 
         let isInverted = false;
 
-        /**
-         * Renderiza todos os blocos dinâmicos na interface
-         */
         function renderPanel() {
             try {
                 document.getElementById('last-updated').textContent = `ATUALIZADO EM: ${DADOS_TABULEIRO.ultimaAtualizacao}`;
+
+                // Clima no cabeçalho
+                const c = DADOS_TABULEIRO.clima;
+                document.getElementById('weather-summary').textContent = `CLIMA HOJE: MÍN ${c.minima} / MÁX ${c.maxima} • ${c.chuva.toUpperCase()}`;
+                document.getElementById('weather-peak').textContent = c.picoCalor;
+
+                // Patrocínio / Espaço Comercial
+                const sp = DADOS_TABULEIRO.patrocinador;
+                document.getElementById('sponsor-tag').textContent = sp.ativoExemploInstitucional
+                    ? "ESPAÇO COMERCIAL // EXEMPLO INSTITUCIONAL"
+                    : "PATROCINADO // APOIO LOCAL";
+
+                const sponsorActionHtml = sp.ctaLink
+                    ? `<a href="${sp.ctaLink}" target="_blank" rel="noopener noreferrer" class="inline-block mt-3 font-mono text-xs font-bold uppercase px-3 py-1.5 border border-black rounded hover:bg-black hover:text-white transition-colors">${sp.ctaTexto} -></a>`
+                    : `<button onclick="openSponsorInfoModal()" class="mt-3 font-mono text-xs font-bold uppercase px-3 py-1.5 border border-black rounded hover:bg-black hover:text-white transition-colors cursor-pointer">${sp.ctaTexto} -></button>`;
+
+                document.getElementById('sponsor-content').innerHTML = `
+                    <div class="font-bold text-base">${sp.titulo}</div>
+                    <p class="text-xs leading-relaxed opacity-85 mt-1">${sp.descricao}</p>
+                    ${sponsorActionHtml}
+                `;
+
+                // Notícias Locais (Estilo The News)
+                const newsList = document.getElementById('news-list');
+                newsList.innerHTML = DADOS_TABULEIRO.noticias.map(n => `
+                    <article class="border-b border-black/20 last:border-none pb-3.5 last:pb-0">
+                        <div class="font-mono text-[10px] font-bold uppercase tracking-wider opacity-70 mb-1">${n.tag}</div>
+                        <h3 class="font-bold text-sm sm:text-base leading-snug">${n.titulo}</h3>
+                        <p class="text-xs sm:text-sm leading-relaxed mt-1 opacity-90">${n.resumo}</p>
+                        <div class="font-mono text-[10px] uppercase opacity-65 mt-1.5">${n.fonte}</div>
+                    </article>
+                `).join('');
+
+                // Farmácia
                 const p = DADOS_TABULEIRO.plantao;
                 document.getElementById('pharmacy-name').textContent = p.nome;
                 document.getElementById('pharmacy-address').textContent = p.endereco;
@@ -284,6 +386,7 @@
                     </a>
                 `;
 
+                // Emergências
                 const emergencyList = document.getElementById('emergency-list');
                 emergencyList.innerHTML = DADOS_TABULEIRO.emergencias.map(item => `
                     <a href="tel:${item.numero.replace(/\D/g, '')}" class="flex items-center justify-between p-2.5 border border-black rounded hover:bg-black hover:text-white transition-colors">
@@ -292,6 +395,7 @@
                     </a>
                 `).join('');
 
+                // Transportes
                 const transportList = document.getElementById('transport-list');
                 transportList.innerHTML = DADOS_TABULEIRO.transportes.map(t => `
                     <div class="border border-black rounded-md p-3">
@@ -303,6 +407,7 @@
 
                 document.getElementById('transport-notice').textContent = DADOS_TABULEIRO.avisoTransporte;
 
+                // Agenda
                 const agendaList = document.getElementById('agenda-list');
                 agendaList.innerHTML = DADOS_TABULEIRO.agenda.map(a => `
                     <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 border-b border-black/20 last:border-none pb-2.5 last:pb-0">
@@ -318,9 +423,6 @@
             }
         }
 
-        /**
-         * Filtra as seções em tempo real conforme digitação
-         */
         function filterContent(query) {
             const term = query.toLowerCase().trim();
             const sections = document.querySelectorAll('.filterable-section');
@@ -342,9 +444,6 @@
             else emptyMsg.classList.add('hidden');
         }
 
-        /**
-         * Inverte o tema monocromático (Branco/Preto <-> Preto/Branco)
-         */
         function toggleContrast() {
             isInverted = !isInverted;
             const body = document.getElementById('app-body');
@@ -364,14 +463,38 @@
             }
         }
 
-        /**
-         * Copia resumo formatado com link atual da página para colar no WhatsApp
-         */
+        function copyTextToClipboard(text, successMsg) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(successMsg);
+                }).catch(() => {
+                    fallbackCopy(text, successMsg);
+                });
+            } else {
+                fallbackCopy(text, successMsg);
+            }
+        }
+
+        function fallbackCopy(text, successMsg) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('NÃO FOI POSSÍVEL COPIAR AUTOMATICAMENTE');
+            }
+            document.body.removeChild(tempInput);
+        }
+
         function copyShareLink() {
             const p = DADOS_TABULEIRO.plantao;
-            const pageUrl = window.location.href;
+            const c = DADOS_TABULEIRO.clima;
             const resumo = [
                 `TABULEIRO AGORA // MONO.SYS (${DADOS_TABULEIRO.ultimaAtualizacao})`,
+                `CLIMA: MÍN ${c.minima} / MÁX ${c.maxima} • ${c.picoCalor}`,
                 `----------------------------------------`,
                 `FARMÁCIA: ${p.nome}`,
                 `LOCAL: ${p.endereco}`,
@@ -379,16 +502,12 @@
                 `----------------------------------------`,
                 `ÔNIBUS FORTALEZA/RUSSAS: 00:58 | 05:30 | 10:33 | 12:00 | 16:30 | 17:05`,
                 `EMERGÊNCIA: SAMU 192 | PM 190 | HOSP: (88) 3424-2680`,
-                `----------------------------------------`,
-                `Acesse o painel completo: ${pageUrl}`
+                `Tabuleiro do Norte — CE`
             ].join('\n');
 
-            copyToClipboard(resumo, 'RESUMO COPIADO PARA COLAR NO WHATSAPP');
+            copyTextToClipboard(resumo, 'RESUMO COPIADO PARA COLAR NO WHATSAPP');
         }
 
-        /**
-         * Abre o modal com os pontos do mini-game Tabuleiro Pixel
-         */
         function openPixelLoreModal() {
             const pontosHtml = DADOS_TABULEIRO.pixelArt.pontosMapa.map(item => `
                 <div class="border border-black rounded p-2.5 mb-2">
@@ -408,32 +527,62 @@
             );
         }
 
-        /**
-         * Modal de colaboração comunitária sem exposição de telefone pessoal
-         */
         function openContributeModal() {
-            const hasZap = DADOS_TABULEIRO.whatsappColaboracao && DADOS_TABULEIRO.whatsappColaboracao.trim() !== '';
+            const hasForm = CONFIG_LINKS.urlFormularioAtualizacao && CONFIG_LINKS.urlFormularioAtualizacao.trim() !== '';
+            const modeloTexto = "ATUALIZAÇÃO TABULEIRO AGORA:\n- Categoria (Farmácia / Transporte / Notícia / Agenda): \n- O que mudou: \n- Detalhes / Horário / Local: ";
 
-            if (hasZap) {
-                const msgZap = encodeURIComponent('Olá! Gostaria de enviar uma atualização para o Tabuleiro Agora (MONO.SYS): ');
-                const linkZap = `https://wa.me/${DADOS_TABULEIRO.whatsappColaboracao}?text=${msgZap}`;
+            openModal(
+                'ENVIAR ATUALIZAÇÃO // COLABORAÇÃO',
+                `
+                    <p class="text-xs mb-3">Notou mudança em plantão, transporte, comércio ou evento em Tabuleiro do Norte? Envie pelo formulário sem expor contato pessoal.</p>
+                    <div class="border border-black rounded p-2.5 font-mono text-[11px] whitespace-pre-line mb-2">${modeloTexto}</div>
+                `,
+                `
+                    <button onclick="copyTextToClipboard(\`${modeloTexto.replace(/`/g, '\\`')}\`, 'MODELO DE ATUALIZAÇÃO COPIADO')" class="font-mono text-xs font-bold uppercase px-3 py-2 border border-black rounded cursor-pointer">
+                        COPIAR MODELO
+                    </button>
+                    ${hasForm
+                        ? `<a href="${CONFIG_LINKS.urlFormularioAtualizacao}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-bold uppercase px-4 py-2 bg-black text-white border border-black rounded">ABRIR FORMULÁRIO -></a>`
+                        : `<span class="font-mono text-[11px] opacity-75 self-center">COLE O LINK EM CONFIG_LINKS.urlFormularioAtualizacao</span>`
+                    }
+                `
+            );
+        }
 
-                openModal(
-                    'ENVIAR ATUALIZAÇÃO // COLABORAÇÃO',
-                    `<p class="text-xs mb-3">Viu mudança na farmácia de plantão, horário de transporte ou evento na cidade? Envie direto para atualização rápida do painel.</p>`,
-                    `<a href="${linkZap}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-bold uppercase px-4 py-2 bg-black text-white border border-black rounded">ENVIAR VIA WHATSAPP -></a>`
-                );
-            } else {
-                openModal(
-                    'COLABORAÇÃO // REDE LOCAL',
-                    `<p class="text-xs mb-3">O <strong>Tabuleiro Agora</strong> é atualizado de forma independente pelo projeto <strong>MONO.SYS</strong>.</p>
-                     <div class="border border-black rounded p-2.5 font-mono text-xs mb-2">
-                        STATUS: CANAL DIRETO EM CONFIGURAÇÃO.<br>
-                        SUGESTÕES: COMPARTILHE O LINK COM MORADORES PARA VALIDARMOS OS HORÁRIOS E PLANTÕES.
-                     </div>`,
-                    `<button onclick="copyShareLink(); closeModal();" class="font-mono text-xs font-bold uppercase px-4 py-2 bg-black text-white border border-black rounded cursor-pointer">COPIAR LINK DO PAINEL</button>`
-                );
-            }
+        function openOmbudsmanModal() {
+            const hasForm = CONFIG_LINKS.urlFormularioOuvidoria && CONFIG_LINKS.urlFormularioOuvidoria.trim() !== '';
+            const rascunhoAnonimo = "OUVIDORIA ANÔNIMA — TABULEIRO AGORA:\n- Tipo (Sugestão / Correção / Crítica / Elogio): \n- Descrição: ";
+
+            openModal(
+                'OUVIDORIA ANÔNIMA // FEEDBACK DO SITE',
+                `
+                    <p class="text-xs mb-3">Envie um relato ou sugestão sobre o painel de forma anônima, sem necessidade de informar nome, telefone ou e-mail.</p>
+                    <div class="border border-black rounded p-2.5 font-mono text-[11px] whitespace-pre-line mb-2">${rascunhoAnonimo}</div>
+                `,
+                `
+                    <button onclick="copyTextToClipboard(\`${rascunhoAnonimo.replace(/`/g, '\\`')}\`, 'RASCUNHO ANÔNIMO COPIADO')" class="font-mono text-xs font-bold uppercase px-3 py-2 border border-black rounded cursor-pointer">
+                        COPIAR RASCUNHO
+                    </button>
+                    ${hasForm
+                        ? `<a href="${CONFIG_LINKS.urlFormularioOuvidoria}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-bold uppercase px-4 py-2 bg-black text-white border border-black rounded">ABRIR OUVIDORIA -></a>`
+                        : `<span class="font-mono text-[11px] opacity-75 self-center">COLE O LINK EM CONFIG_LINKS.urlFormularioOuvidoria</span>`
+                    }
+                `
+            );
+        }
+
+        function openSponsorInfoModal() {
+            const hasSponsorForm = CONFIG_LINKS.urlFormularioPatrocinio && CONFIG_LINKS.urlFormularioPatrocinio.trim() !== '';
+            openModal(
+                'APOIO LOCAL // ESPAÇO COMERCIAL',
+                `
+                    <p class="text-xs mb-2">Este bloco fica logo abaixo do cabeçalho para dar destaque direto a comércios e serviços de Tabuleiro do Norte no estilo minimalista <strong>MONO.SYS</strong>.</p>
+                    <p class="text-xs opacity-80">Formato direto: título curto, mensagem objetiva e link/ação rápida para o público local.</p>
+                `,
+                hasSponsorForm
+                    ? `<a href="${CONFIG_LINKS.urlFormularioPatrocinio}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-bold uppercase px-4 py-2 bg-black text-white border border-black rounded">SOLICITAR ESPAÇO -></a>`
+                    : ''
+            );
         }
 
         function openModal(title, bodyHtml, extraFooterHtml = '') {
@@ -450,20 +599,6 @@
 
         function closeModal() {
             document.getElementById('mono-modal').classList.add('hidden');
-        }
-
-        function copyToClipboard(text, successMsg) {
-            const tempInput = document.createElement('textarea');
-            tempInput.value = text;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            try {
-                document.execCommand('copy');
-                showToast(successMsg);
-            } catch (err) {
-                showToast('NÃO FOI POSSÍVEL COPIAR AUTOMATICAMENTE');
-            }
-            document.body.removeChild(tempInput);
         }
 
         function showToast(message) {
